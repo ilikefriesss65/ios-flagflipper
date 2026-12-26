@@ -1,0 +1,25 @@
+workflows:
+  unsigned-ipa:
+    name: Build Unsigned IPA
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    scripts:
+      - name: Build unsigned app
+        script: |
+          xcodebuild \
+            -project FlagFlipper.xcodeproj \
+            -scheme FlagFlipper \
+            -configuration Release \
+            -sdk iphoneos \
+            ARCHS=arm64e \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            SYMROOT="$PWD/build"
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/FlagFlipper.app Payload/
+          zip -r FlagFlipper-unsigned.ipa Payload
+    artifacts:
+      - FlagFlipper-unsigned.ipa
