@@ -1,0 +1,37 @@
+name: Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -project FlagFlipper.xcodeproj \
+            -scheme FlagFlipper \
+            -configuration Release \
+            -sdk iphoneos \
+            ARCHS=arm64e \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            SYMROOT="$PWD/build"
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/FlagFlipper.app Payload/
+          zip -r FlagFlipper-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlagFlipper-unsigned
+          path: FlagFlipper-unsigned.ipa
